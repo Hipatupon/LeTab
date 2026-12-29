@@ -1,0 +1,14 @@
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\bin\Release\LeTab.exe
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\bin\Release\LeTab.pdb
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\LeTab.csprojResolveAssemblyReference.cache
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\UI\MainWindow.baml
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\UI\ImportOrderDialog.baml
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\UI\DarkTheme.baml
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\App.baml
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\UI\MainWindow.g.cs
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\UI\ImportOrderDialog.g.cs
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\src\App.g.cs
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\LeTab_MarkupCompile.cache
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\LeTab.g.resources
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\LeTab.exe
+C:\Users\senay\.gemini\antigravity\scratch\LeTab\obj\Release\LeTab.pdb

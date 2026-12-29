@@ -1,0 +1,414 @@
+<Window x:Class="LeTab.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LeTab"
+        Icon="pack://application:,,,/LeTab;component/assets/letab.ico"
+        Width="1280" Height="800"
+        MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgAppBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Closing="OnWindowClosing"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Üst Menü Çubuğu -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo + LeTab başlığı -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,22,0">
+                    <Border Width="32" Height="32"
+                            CornerRadius="7"
+                            Background="{StaticResource AccentYellowBrush}"
+                            ClipToBounds="True"
+                            Margin="0,0,9,0">
+                        <Image Source="pack://application:,,,/LeTab;component/assets/letab-logo.png"
+                               Stretch="UniformToFill"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <TextBlock Text="LeTab"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Dosya & Ayarlar Menüleri -->
+                <Menu Grid.Column="1" Style="{StaticResource DarkMenu}">
+                    <MenuItem x:Name="FileMenu" Header="File">
+                        <MenuItem x:Name="NewTabMenuItem" Header="New Tab" InputGestureText="Ctrl+N" Click="OnNewTabClick" />
+                        <MenuItem x:Name="LoadTabsMenuItem" Header="Load Tabs" InputGestureText="Ctrl+I" Click="OnLoadImagesClick" />
+                        <MenuItem x:Name="OpenTabMenuItem" Header="Open Tab" InputGestureText="Ctrl+O" Click="OnOpenProjectClick" />
+                        <Separator Style="{StaticResource DarkMenuSeparator}" />
+                        <MenuItem x:Name="SaveMenuItem" Header="Save Tab" InputGestureText="Ctrl+S" Click="OnSaveProjectClick" />
+                        <MenuItem x:Name="SaveAsMenuItem" Header="Save As..." InputGestureText="Ctrl+Shift+S" Click="OnSaveProjectAsClick" />
+                        <Separator Style="{StaticResource DarkMenuSeparator}" />
+                        <MenuItem x:Name="ExitMenuItem" Header="Exit" InputGestureText="Alt+F4" Click="OnExitClick" />
+                    </MenuItem>
+
+                    <MenuItem x:Name="SettingsMenu" Header="Settings">
+                        <MenuItem x:Name="VisibleCountMenu" Header="Visible tab pages">
+                            <MenuItem x:Name="Visible1Item" Header="1 Page" IsCheckable="True" Tag="1" Click="OnVisibleCountClick" />
+                            <MenuItem x:Name="Visible2Item" Header="2 Pages" IsCheckable="True" Tag="2" Click="OnVisibleCountClick" />
+                            <MenuItem x:Name="Visible3Item" Header="3 Pages" IsCheckable="True" Tag="3" Click="OnVisibleCountClick" />
+                            <MenuItem x:Name="Visible4Item" Header="4 Pages" IsCheckable="True" Tag="4" Click="OnVisibleCountClick" />
+                        </MenuItem>
+                        <MenuItem x:Name="PageStepMenu" Header="Tab step size" />
+                        <Separator Style="{StaticResource DarkMenuSeparator}" />
+                        <MenuItem x:Name="LanguageMenu" Header="Language (translations made with AI)" />
+                    </MenuItem>
+                </Menu>
+
+                <!-- Sağ üstte aktif proje durumu + önizleme paneli gizle/göster butonu -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="ProjectStatusText"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="12.5"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="360"
+                               Margin="0,0,12,0" />
+                    <Button x:Name="TogglePreviewPanelButton"
+                            Style="{StaticResource DarkButton}"
+                            Padding="9,5"
+                            Click="OnTogglePreviewPanelClick"
+                            ToolTip="Sağ önizleme panelini gizle">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="M2,3 L16,3 C16.6,3 17,3.4 17,4 L17,14 C17,14.6 16.6,15 16,15 L2,15 C1.4,15 1,14.6 1,14 L1,4 C1,3.4 1.4,3 2,3 Z M12,3 L12,15"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5"
+                                  StrokeLineJoin="Round"
+                                  Fill="Transparent"
+                                  Width="16" Height="13"
+                                  Stretch="Uniform"
+                                  Margin="0,0,6,0" />
+                            <TextBlock x:Name="TogglePreviewPanelText"
+                                       Text="Paneli Gizle"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Ana İçerik: Orta Alan + Sağ Önizleme Paneli -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="ThumbnailsColumn" Width="244" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Orta Alan -->
+            <Grid Grid.Column="0" Background="{StaticResource BgStageBrush}">
+
+                <!-- Açılış Ekranı (app1.png benzeri) -->
+                <Grid x:Name="WelcomeView" Visibility="Visible">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+                        <TextBlock Text="LeTab"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock x:Name="WelcomeSubtitleText"
+                                   Text="View guitar tab images simply and without distraction"
+                                   FontSize="13.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,6,0,34" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <!-- Yeni Tab Kartı -->
+                            <Button x:Name="WelcomeNewButton"
+                                    Style="{StaticResource WelcomeCardButton}"
+                                    Width="235" Height="215"
+                                    Margin="0,0,22,0"
+                                    Click="OnNewTabClick"
+                                    ToolTip="Import images to get started">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border Width="62" Height="62"
+                                            CornerRadius="16"
+                                            Background="#FF2B313C"
+                                            HorizontalAlignment="Center"
+                                            Margin="0,0,0,18">
+                                        <Path Data="M12,5 L12,19 M5,12 L19,12"
+                                              Stroke="{StaticResource AccentYellowBrush}"
+                                              StrokeThickness="2.8"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="26" Height="26"
+                                              Stretch="Uniform"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="WelcomeNewTitleText"
+                                               Text="New Tab"
+                                               FontSize="20"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="WelcomeNewSubText"
+                                               Text="Import images to get started"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Tab Aç Kartı -->
+                            <Button x:Name="WelcomeOpenButton"
+                                    Style="{StaticResource WelcomeCardButton}"
+                                    Width="235" Height="215"
+                                    Click="OnOpenProjectClick"
+                                    ToolTip="Open a saved .ltab project">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border Width="62" Height="62"
+                                            CornerRadius="16"
+                                            Background="#FF2B313C"
+                                            HorizontalAlignment="Center"
+                                            Margin="0,0,0,18">
+                                        <Path Data="M3,7 C3,5.9 3.9,5 5,5 L9,5 L11,7 L19,7 C20.1,7 21,7.9 21,9 L21,17 C21,18.1 20.1,19 19,19 L5,19 C3.9,19 3,18.1 3,17 Z"
+                                              Stroke="{StaticResource AccentYellowBrush}"
+                                              StrokeThickness="2.2"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent"
+                                              Width="28" Height="24"
+                                              Stretch="Uniform"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="WelcomeOpenTitleText"
+                                               Text="Open Tab"
+                                               FontSize="20"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="WelcomeOpenSubText"
+                                               Text="Open a saved .ltab project"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Proje Açık Görüntüleme Ekranı (app2.png benzeri) -->
+                <Grid x:Name="ViewerView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="74" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Sayfalar Alanı -->
+                    <Grid x:Name="PagesHostGrid"
+                          Grid.Row="0"
+                          Margin="9,14,9,6" />
+
+                    <!-- Alt Gezinme Çubuğu -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BgStageBrush}"
+                            Padding="16,6,16,12">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <!-- En başa dön -->
+                                <Button x:Name="FirstButton"
+                                        Style="{StaticResource NavArrowButton}"
+                                        Click="OnGoFirstClick"
+                                        Margin="0,0,10,0"
+                                        ToolTip="En başa dön (Home)">
+                                    <Path Data="M4,3 L4,17 M15,3 L7,10 L15,17"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.4"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Width="20" Height="18"
+                                          Stretch="Uniform" />
+                                </Button>
+
+                                <!-- Bir geri -->
+                                <Button x:Name="PrevButton"
+                                        Style="{StaticResource NavArrowButton}"
+                                        Click="OnGoPrevClick"
+                                        Margin="0,0,16,0"
+                                        ToolTip="Bir geri (Sol ok)">
+                                    <Path Data="M14,3 L6,10 L14,17"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Width="16" Height="18"
+                                          Stretch="Uniform" />
+                                </Button>
+
+                                <!-- Sayfa aralığı göstergesi -->
+                                <Border Background="#FF171A1F"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="14,6"
+                                        Margin="0,0,16,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="PageRangeText"
+                                               Text="1–3 / 10"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               MinWidth="68"
+                                               TextAlignment="Center" />
+                                </Border>
+
+                                <!-- Bir ileri -->
+                                <Button x:Name="NextButton"
+                                        Style="{StaticResource NavArrowButton}"
+                                        Click="OnGoNextClick"
+                                        Margin="0,0,10,0"
+                                        ToolTip="Bir ileri (Sağ ok)">
+                                    <Path Data="M6,3 L14,10 L6,17"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.6"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Width="16" Height="18"
+                                          Stretch="Uniform" />
+                                </Button>
+
+                                <!-- En sona git -->
+                                <Button x:Name="LastButton"
+                                        Style="{StaticResource NavArrowButton}"
+                                        Click="OnGoLastClick"
+                                        ToolTip="En sona git (End)">
+                                    <Path Data="M16,3 L16,17 M5,3 L13,10 L5,17"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.4"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Fill="Transparent"
+                                          Width="20" Height="18"
+                                          Stretch="Uniform" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Sağ Önizleme Paneli ("Tablar") -->
+            <Border x:Name="ThumbnailsPanelHost"
+                    Grid.Column="1"
+                    Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Panel Başlığı -->
+                    <Border Grid.Row="0"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="16,13">
+                        <Grid>
+                            <TextBlock x:Name="TabsHeaderText"
+                                       Text="Tabs"
+                                       FontSize="14.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <Border x:Name="PageCountBadge"
+                                    Background="#FF242933"
+                                    CornerRadius="10"
+                                    Padding="8,2"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="PageCountBadgeText"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Boş Durum -->
+                    <Grid x:Name="ThumbnailsEmptyState" Grid.Row="1" Margin="20">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Width="44" Height="44"
+                                    CornerRadius="12"
+                                    Background="#FF20242B"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,12">
+                                <Path Data="M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M8,15 L11,11 L14,14 L16,12 L18,15"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.7"
+                                      StrokeLineJoin="Round"
+                                      Fill="Transparent"
+                                      Width="22" Height="22"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="EmptyTabsText"
+                                       Text="No tabs yet, add one to get started"
+                                       FontSize="13"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       LineHeight="19" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Önizleme Listesi -->
+                    <ScrollViewer x:Name="ThumbnailsScrollViewer"
+                                  Grid.Row="1"
+                                  Visibility="Collapsed"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="12,12,8,12">
+                        <StackPanel x:Name="ThumbnailsPanel" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
