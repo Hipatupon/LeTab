@@ -1,0 +1,14 @@
+# Build outputs
+bin/
+obj/
+dist/
+tests/*.exe
+tests/screenshots/
+
+# Temp & OS files
+*.tmp
+*.bak
+*.user
+Thumbs.db
+desktop.ini
+.vs/
